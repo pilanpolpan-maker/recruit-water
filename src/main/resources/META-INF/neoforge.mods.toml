@@ -1,0 +1,40 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "rwg"
+version = "1.0.0"
+displayName = "Recruits Water Gear"
+description = "Recruits wearing a Create backtank + diving helmet dive like a Drowned; with diving boots as well they walk on the sea floor with land-style pathfinding."
+
+[[mixins]]
+config = "rwg.mixins.json"
+
+[[dependencies.rwg]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rwg]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rwg]]
+modId = "recruits"
+type = "required"
+versionRange = "[1.15.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.rwg]]
+modId = "create"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
