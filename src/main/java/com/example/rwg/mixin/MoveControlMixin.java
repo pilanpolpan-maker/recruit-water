@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MoveControlMixin {
 
     @Shadow @Final protected Mob mob;
-    @Shadow protected MoveControl.Operation operation;
+    @Shadow protected Enum<?> operation;
     @Shadow protected double wantedX;
     @Shadow protected double wantedY;
     @Shadow protected double wantedZ;
@@ -36,6 +36,19 @@ public abstract class MoveControlMixin {
 
     @Shadow
     protected abstract float rotlerp(float current, float target, float max);
+
+    @Unique
+    private boolean rwg$isMoveTo() {
+        return operation != null && "MOVE_TO".equals(operation.name());
+    }
+
+    @Unique
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void rwg$setWait() {
+        if (operation != null) {
+            operation = Enum.valueOf((Class<Enum>) operation.getDeclaringClass(), "WAIT");
+        }
+    }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true, remap = false)
     private void rwg$underwaterTick(CallbackInfo ci) {
@@ -55,10 +68,10 @@ public abstract class MoveControlMixin {
     /** ว่ายแบบ Drowned: เร่งเข้าหาจุดหมายแบบ 3 มิติ แนวตั้งใช้ค่าทิศที่ทำให้เป็นหน่วย */
     @Unique
     private void rwg$swim() {
-        if (operation != MoveControl.Operation.MOVE_TO || mob.getNavigation().isDone()) {
+        if (!rwg$isMoveTo() || mob.getNavigation().isDone()) {
             mob.setSpeed(0.0F);
             rwg$brake();
-            if (operation == MoveControl.Operation.MOVE_TO) operation = MoveControl.Operation.WAIT;
+            if (rwg$isMoveTo()) rwg$setWait();
             return;
         }
         double dx = wantedX - mob.getX();
@@ -66,7 +79,7 @@ public abstract class MoveControlMixin {
         double dz = wantedZ - mob.getZ();
         double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (dist < 1.0E-4) {
-            operation = MoveControl.Operation.WAIT;
+            rwg$setWait();
             rwg$brake();
             return;
         }
@@ -97,7 +110,7 @@ public abstract class MoveControlMixin {
             ny = Math.max(ny - Config.sinkSpeed(), -0.3); // จมลงพื้น ไม่ลอยขึ้นผิวน้ำ
         }
 
-        if (operation != MoveControl.Operation.MOVE_TO) {
+        if (!rwg$isMoveTo()) {
             mob.setDeltaMovement(dm.x * 0.3, ny, dm.z * 0.3);
             return;
         }
@@ -106,7 +119,7 @@ public abstract class MoveControlMixin {
         double dz = wantedZ - mob.getZ();
         double h2 = dx * dx + dz * dz;
         if (h2 + dy * dy < 2.5000003E-7) {
-            operation = MoveControl.Operation.WAIT;
+            rwg$setWait();
             mob.setDeltaMovement(dm.x * 0.3, ny, dm.z * 0.3);
             return;
         }
